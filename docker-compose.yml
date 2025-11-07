@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  db_container:
+    image: mysql:8.0
+    container_name: db_container
+    environment:
+      MYSQL_ROOT_PASSWORD: "1234"
+      MYSQL_DATABASE: "mydb"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app-net
+
+  app_cont:
+    build: .
+    container_name: app_cont
+    depends_on:
+      - db_container
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db_container:3306/mydb
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "1234"
+      SERVER_PORT: "8085"
+    ports:
+      - "8085:8085"
+    networks:
+      - app-net
+
+volumes:
+  db_data:
+
+networks:
+  app-net:
